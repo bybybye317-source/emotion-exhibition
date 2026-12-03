@@ -1,5 +1,5 @@
 import {musicParameters, groupDiversity} from './music-math.mjs?v=20261028-gallery192';
-import {recipeForScores, CHANNELS, EMOTION_LABELS} from './scent-math.mjs?v=20261028-gallery192';
+import {recipeForScores, CHANNELS, EMOTION_LABELS} from './scent-math.mjs?v=20261204-r33';
 
 const MUSIC_CONTROLS = Object.freeze([
   {key:'brightness',label:'音色亮度',up:'更明亮',down:'更暗'},

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./static/gallery-theme.css?v=20261028-real">
   <link rel="stylesheet" href="./static/scent-instrument.css?v=20261028-flow">
   <link rel="stylesheet" href="./static/scent-atelier.css?v=20261028-flow">
+  <link rel="stylesheet" href="./static/r33-hardware.css?v=20261204-r33">
   <link rel="stylesheet" href="./static/exhibition.css?v=20261028-gallery192">
   <script type="importmap">{"imports":{"three":"./static/vendor/three/three.module.js","three/addons/":"./static/vendor/three/addons/"}}</script>
   <link rel="preconnect" href="https://43.161.198.80" crossorigin>
@@ -20,7 +21,7 @@
   <script type="module" src="./static/app.js?v=20261104-mobile-model"></script>
   <script type="module" src="./static/portrait.js?v=20261029-contribution"></script>
   <script type="module" src="./static/music.js?v=20261103-network"></script>
-  <script type="module" src="./static/scent.js?v=20261028-gallery192"></script>
+  <script type="module" src="./static/scent.js?v=20261204-r33"></script>
   <script type="module" src="./static/exhibition.mjs?v=20261028-gallery192"></script>
 <link rel="stylesheet" href="static/room-controls.css?v=20261104-mobile-model">
 <link rel="stylesheet" href="static/contribution-feedback.css?v=20261029-contribution">
@@ -195,7 +196,7 @@
       <header class="scent-header">
         <div class="scent-identity">
           <p class="scent-eyebrow">03 / THE OLFACTORY INSTRUMENT</p>
-          <div class="scent-heading"><h2 id="scent-title">情绪调香仪</h2><span class="scent-simulation-badge">气味模拟 · 未连接实物</span></div>
+          <div class="scent-heading"><h2 id="scent-title">情绪调香仪</h2><span class="scent-simulation-badge">动画模拟 · 实物控制见下方</span></div>
           <p class="scent-introduction">把群体的表情，调成一份气味。</p>
           <p id="scent-source" class="scent-source">等待观众</p>
         </div>
@@ -213,6 +214,8 @@
         <button type="button" data-scent-preview="fear" aria-pressed="false">恐惧</button>
         <button type="button" data-scent-preview="group" aria-pressed="true">跟随群体</button>
       </div>
+
+      <section id="r33-hardware" class="r33-hardware" aria-label="R3.3 实物泵与雾化控制"></section>
 
       <div class="scent-workbench">
         <div class="scent-machine-column">
@@ -235,7 +238,7 @@
 
         <aside id="scent-inspector" class="scent-inspector" aria-labelledby="scent-ingredient-name">
           <p class="scent-eyebrow" id="scent-ingredient-number">INGREDIENT / 01</p>
-          <div class="scent-ingredient-heading"><span id="scent-ingredient-swatch" class="scent-ingredient-swatch" aria-hidden="true"></span><h3 id="scent-ingredient-name">佛手柑</h3></div>
+          <div class="scent-ingredient-heading"><span id="scent-ingredient-swatch" class="scent-ingredient-swatch" aria-hidden="true"></span><h3 id="scent-ingredient-name">香橙</h3></div>
           <p id="scent-ingredient-character" class="scent-ingredient-character"></p>
           <div class="scent-explain-tabs" role="tablist" aria-label="选择要解释的配方">
             <button id="scent-explain-current" type="button" role="tab" aria-selected="true" aria-controls="scent-explanation">准备配方</button>
@@ -333,6 +336,6 @@
       <p><a href="https://github.com/bybybye317-source/emotion-exhibition" target="_blank" rel="noopener noreferrer">GitHub 项目</a> · <a href="./THIRD_PARTY_NOTICES.md">素材与依赖说明</a></p>
     </footer>
   </main>
-<script type="module" src="static/contribution-feedback.mjs?v=20261029-contribution"></script>
+<script type="module" src="static/contribution-feedback.mjs?v=20261204-r33"></script>
 </body>
 </html>

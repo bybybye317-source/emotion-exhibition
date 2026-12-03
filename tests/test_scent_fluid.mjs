@@ -28,7 +28,7 @@ test('liquid follows the current batch and ignores target and preparation recipe
   assert.deepEqual(changed, first);
   const nextBatch = fluid('mixing', .4, {activeRecipe: fear});
   assert.notEqual(nextBatch.color, first.color);
-  assert.notEqual(nextBatch.ingredients.bergamot.weight, first.ingredients.bergamot.weight);
+  assert.notEqual(nextBatch.ingredients.orange.weight, first.ingredients.orange.weight);
   for (const phase of ['mixing', 'releasing']) {
     const noBatch = fluid(phase, .5, {activeRecipe: null, targetRecipe: happy, smoothedRecipe: happy, recipe: happy});
     emptyMotion(noBatch);
@@ -37,24 +37,24 @@ test('liquid follows the current batch and ignores target and preparation recipe
 });
 
 test('no data, invalid recipes or unknown-only outputs never create scent flow', () => {
-  for (const source of [null, undefined, {}, {percentages: {}}, {percentages: {bergamot: NaN, pepper: Infinity}}, {percentages: {bergamot: -1}}]) {
+  for (const source of [null, undefined, {}, {percentages: {}}, {percentages: {orange: NaN, gardenia: Infinity}}, {percentages: {orange: -1}}]) {
     for (const phase of ['mixing', 'releasing']) emptyMotion(fluid(phase, .5, {activeRecipe: source}));
   }
-  for (const outputs of [null, {}, {bergamot: 0}, {bergamot: -1}, {bergamot: NaN}, {bergamot: Infinity}, {unknown: 100}]) {
+  for (const outputs of [null, {}, {orange: 0}, {orange: -1}, {orange: NaN}, {orange: Infinity}, {unknown: 100}]) {
     emptyMotion(fluid('releasing', .5, {outputs}));
   }
-  const onlyPepper = {percentages: {pepper: 100}};
-  emptyMotion(fluid('releasing', .5, {activeRecipe: onlyPepper, outputs: {bergamot: 100}}));
+  const onlyPepper = {percentages: {gardenia: 100}};
+  emptyMotion(fluid('releasing', .5, {activeRecipe: onlyPepper, outputs: {orange: 100}}));
 });
 
 test('manual recipes can flow without inventing emotional provenance', () => {
-  const manual = normalizeRecipe({percentages: {bergamot: 60, pepper: 40}});
+  const manual = normalizeRecipe({percentages: {orange: 60, gardenia: 40}});
   assert.equal(manual.emotionWeights, null);
   const state = fluid('releasing', .5, {activeRecipe: manual, outputs: manual.percentages});
   assert.equal(state.stage, 'releasing');
   assert.ok(state.release > 0);
-  assert.ok(Math.abs(state.ingredients.bergamot.weight - .6) < 1e-10);
-  assert.ok(Math.abs(state.ingredients.pepper.weight - .4) < 1e-10);
+  assert.ok(Math.abs(state.ingredients.orange.weight - .6) < 1e-10);
+  assert.ok(Math.abs(state.ingredients.gardenia.weight - .4) < 1e-10);
   assert.ok(Object.values(state.ingredients).every(item => !Object.hasOwn(item, 'emotion')));
 });
 
@@ -130,7 +130,7 @@ test('release empties the chamber monotonically with an eased outlet envelope', 
   assert.equal(fluid('releasing', 1).release, 0);
   assert.ok(fluid('releasing', .03).release < fluid('releasing', .3).release);
   assert.ok(fluid('releasing', .98).release < fluid('releasing', .7).release);
-  assert.ok(fluid('releasing', .5, {outputs: {bergamot: 16}}).release < fluid('releasing', .5).release);
+  assert.ok(fluid('releasing', .5, {outputs: {orange: 16}}).release < fluid('releasing', .5).release);
 });
 
 test('only purge phase with its explicit air gate can render clear air', () => {
@@ -162,8 +162,8 @@ test('mixture color and ingredient weights are deterministic and retain the auth
     assert.equal(state.color, color);
     assert.equal(state.ingredients[key].weight, 1);
   }
-  const a = fluid('mixing', .5, {activeRecipe: {percentages: {bergamot: 2, lavender: 1}}});
-  const b = fluid('mixing', .5, {activeRecipe: {percentages: {bergamot: 200, lavender: 100}}});
+  const a = fluid('mixing', .5, {activeRecipe: {percentages: {orange: 2, lavender: 1}}});
+  const b = fluid('mixing', .5, {activeRecipe: {percentages: {orange: 200, lavender: 100}}});
   assert.deepEqual(a, b);
   assert.equal(new Set(['happiness', 'sadness', 'anger', 'fear'].map(emotion =>
     fluid('mixing', .5, {activeRecipe: recipeForScores({[emotion]: 1})}).color)).size, 4);
@@ -172,7 +172,7 @@ test('mixture color and ingredient weights are deterministic and retain the auth
 test('malformed and extreme numeric inputs always produce finite bounded outputs', () => {
   for (const progress of [-1e308, -Infinity, NaN, undefined, 0, .5, 1, Infinity, 1e308]) {
     for (const phase of ['mixing', 'releasing', 'purging', 'waiting']) {
-      finiteMotion(fluid(phase, progress, {activeRecipe: {percentages: {bergamot: 1e308, pepper: 1e308}}, outputs: {bergamot: 1e308, pepper: 1e308}}));
+      finiteMotion(fluid(phase, progress, {activeRecipe: {percentages: {orange: 1e308, gardenia: 1e308}}, outputs: {orange: 1e308, gardenia: 1e308}}));
     }
   }
   for (const input of [null, undefined, {}, 5, 'invalid']) {
@@ -186,11 +186,11 @@ test('derivation does not mutate snapshots or share ingredient objects across ca
   const input = snapshot('mixing', .5);
   const original = structuredClone(input);
   const first = deriveFluidState(input);
-  first.ingredients.bergamot.weight = 999;
-  first.ingredients.bergamot.color = '#000000';
+  first.ingredients.orange.weight = 999;
+  first.ingredients.orange.color = '#000000';
   assert.deepEqual(input, original);
-  assert.notEqual(deriveFluidState(input).ingredients.bergamot.weight, 999);
-  assert.notEqual(deriveFluidState(input).ingredients.bergamot.color, '#000000');
+  assert.notEqual(deriveFluidState(input).ingredients.orange.weight, 999);
+  assert.notEqual(deriveFluidState(input).ingredients.orange.color, '#000000');
 });
 
 test('a real simulator cycle flows internally, releases only when permitted and clears instantly', () => {

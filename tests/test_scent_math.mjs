@@ -28,8 +28,8 @@ test('missing, all-zero, unknown and invalid scores never become a neutral recip
 });
 
 test('eight ingredients each have complete authored material descriptions', () => {
-  assert.deepEqual(CHANNELS.map(channel => channel.key), ['bergamot', 'neroli', 'lavender', 'greenleaf', 'cedar', 'vetiver', 'frankincense', 'pepper']);
-  assert.deepEqual(CHANNELS.map(channel => channel.label), ['佛手柑', '橙花', '薰衣草', '绿叶', '雪松', '岩兰草', '乳香', '黑胡椒']);
+  assert.deepEqual(CHANNELS.map(channel => channel.key), ['orange', 'ylang', 'lavender', 'mint', 'cedar', 'whitetea', 'lemon', 'gardenia']);
+  assert.deepEqual(CHANNELS.map(channel => channel.label), ['香橙', '依兰', '薰衣草', '薄荷', '雪松', '白茶', '柠檬', '栀子花']);
   for (const channel of CHANNELS) {
     for (const key of ['label', 'color', 'family', 'character', 'story']) assert.ok(channel[key]);
     assert.ok(Object.isFrozen(channel));
@@ -53,15 +53,15 @@ test('each of the eight artistic profiles produces a different valid attributed 
 
 test('group recipes use weighted blends and retain actual mixed sources independent of score scale', () => {
   const recipe = recipeForScores({happiness: 3, sadness: 1});
-  assert.deepEqual(recipe.percentages, channels([25, 22, 14, 11, 11, 8, 6, 3]));
+  assert.deepEqual(recipe.percentages, channels([41, 15, 11, 0, 5, 7, 11, 10]));
   assert.deepEqual(recipeForScores({happiness: .75, sadness: .25}), recipe);
   assert.equal(recipe.dominant, 'happiness');
   assert.equal(recipe.emotionWeights.happiness, .75);
   assert.equal(recipe.emotionWeights.sadness, .25);
   assertAttributed(recipe);
-  // The rounded 25% bergamot channel retains both 24 and 1.25 raw source points.
-  assert.equal(recipe.contributions.bergamot.happiness, 23.8);
-  assert.equal(recipe.contributions.bergamot.sadness, 1.2);
+  // Gardenia receives an exact 7.5 + 2.5 percentage points from both sources.
+  assert.equal(recipe.contributions.gardenia.happiness, 7.5);
+  assert.equal(recipe.contributions.gardenia.sadness, 2.5);
 });
 
 test('largest-remainder rounding is deterministic and always totals 100, with additive explanations', () => {
@@ -85,14 +85,14 @@ test('recipe codes identify exact proportions and cannot be supplied by callers'
   assert.equal(recipe.code, 'SC-100-00-00-00-00-00-00-00');
   assert.equal(recipe.dominant, null);
   assert.notEqual(recipe.code, normalizeRecipe({percentages: channels([99, 1])}).code);
-  assert.equal(normalizeRecipe({percentages: {bergamot: -1, neroli: NaN}}), null);
+  assert.equal(normalizeRecipe({percentages: {orange: -1, ylang: NaN}}), null);
 });
 
 test('manual recipes are accepted without fabricating emotional provenance', () => {
   const manual = normalizeRecipe({percentages: channels([10, 10, 20, 20, 10, 10, 10, 10]), dominant: 'happiness'});
   assert.equal(manual.emotionWeights, null);
   assert.equal(manual.contributions, null);
-  const explanation = explainIngredient(manual, 'bergamot');
+  const explanation = explainIngredient(manual, 'orange');
   assert.equal(explanation.percent, 10);
   assert.deepEqual(explanation.contributions, []);
   assert.match(explanation.rationale, /没有情绪来源/);
@@ -102,7 +102,7 @@ test('manual recipes are accepted without fabricating emotional provenance', () 
 test('inconsistent sources are discarded and supplied contribution objects are always recomputed', () => {
   const original = recipeForScores({happiness: 2, anger: 1});
   const forged = structuredClone(original);
-  forged.contributions.bergamot.fear = 900;
+  forged.contributions.orange.fear = 900;
   assert.deepEqual(normalizeRecipe(forged), original);
   forged.emotionWeights = {fear: 1};
   const rejected = normalizeRecipe(forged);
@@ -113,15 +113,15 @@ test('inconsistent sources are discarded and supplied contribution objects are a
 
 test('ingredient explanations report sorted real contributions and authored rationale', () => {
   const recipe = recipeForScores({happiness: 3, sadness: 1});
-  const explanation = explainIngredient(recipe, 'bergamot');
-  assert.equal(explanation.percent, 25);
+  const explanation = explainIngredient(recipe, 'gardenia');
+  assert.equal(explanation.percent, 10);
   assert.deepEqual(explanation.contributions, [
-    {emotion: 'happiness', weight: .75, points: 23.8},
-    {emotion: 'sadness', weight: .25, points: 1.2},
+    {emotion: 'happiness', weight: .75, points: 7.5},
+    {emotion: 'sadness', weight: .25, points: 2.5},
   ]);
   assert.match(explanation.rationale, /艺术映射/);
-  assert.match(explanation.rationale, /快乐贡献 23.8/);
-  assert.match(explanation.rationale, /悲伤贡献 1.2/);
-  assert.deepEqual(explainIngredient(null, 'bergamot').contributions, []);
+  assert.match(explanation.rationale, /快乐贡献 7.5/);
+  assert.match(explanation.rationale, /悲伤贡献 2.5/);
+  assert.deepEqual(explainIngredient(null, 'orange').contributions, []);
   assert.equal(explainIngredient(recipe, 'unknown').percent, 0);
 });

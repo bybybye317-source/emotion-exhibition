@@ -1,26 +1,27 @@
 // Authored exhibition associations: these are artistic choices, not therapeutic or psychological claims.
 export const CHANNELS = Object.freeze([
-  {key: 'bergamot', label: '佛手柑', color: '#d9b85b', family: '柑橘调', character: '明亮 · 清脆 · 微苦', story: '以清亮的柑橘轮廓描绘向外展开的光。'},
-  {key: 'neroli', label: '橙花', color: '#dbc7a1', family: '花香调', character: '柔和 · 透明 · 花瓣', story: '用透明花香保留情绪中柔软而轻盈的部分。'},
-  {key: 'lavender', label: '薰衣草', color: '#afa1ce', family: '芳香调', character: '干燥 · 花草 · 绵长', story: '以绵长的花草气息表达放慢的时间。'},
-  {key: 'greenleaf', label: '绿叶', color: '#87aa8c', family: '绿意调', character: '青绿 · 潮湿 · 锐利', story: '用湿润而有棱角的绿意描绘警觉与变化。'},
-  {key: 'cedar', label: '雪松', color: '#bf9673', family: '木质调', character: '干燥 · 直立 · 深沉', story: '用干燥木质为强烈或低沉的情绪建立重量。'},
-  {key: 'vetiver', label: '岩兰草', color: '#94936c', family: '根系调', character: '土壤 · 根系 · 低回', story: '以根系与土壤的意象表达向内沉降的层次。'},
-  {key: 'frankincense', label: '乳香', color: '#adb7c9', family: '树脂调', character: '树脂 · 烟雾 · 空旷', story: '让树脂与烟雾成为未知空间的隐喻。'},
-  {key: 'pepper', label: '黑胡椒', color: '#c77f6d', family: '辛香调', character: '辛锐 · 颗粒 · 跳动', story: '以辛锐颗粒描绘情绪中的冲撞和突变。'},
+  {key:'orange', label:'香橙', color:'#d9b85b', family:'柑橘调', character:'明亮 · 甜润 · 果皮', story:'以明亮的甜橙描绘向外展开的快乐。'},
+  {key:'ylang', label:'依兰', color:'#dbc7a1', family:'花香调', character:'浓郁 · 柔软 · 甜暖', story:'以浓郁暖花香保留情绪中的丰盈与张力。'},
+  {key:'lavender', label:'薰衣草', color:'#afa1ce', family:'花草调', character:'干燥 · 花草 · 绵长', story:'以绵长的花草气息表达放慢的时间。'},
+  {key:'mint', label:'薄荷', color:'#87aa8c', family:'清凉调', character:'清凉 · 锐利 · 透亮', story:'以锐利清凉描绘警觉、变化与突变。'},
+  {key:'cedar', label:'雪松', color:'#bf9673', family:'木质调', character:'干燥 · 直立 · 深沉', story:'用干燥木质为强烈或低沉的情绪建立重量。'},
+  {key:'whitetea', label:'白茶', color:'#94936c', family:'茶香调', character:'轻盈 · 清淡 · 留白', story:'以清淡茶香表达疏离、克制与空白。'},
+  {key:'lemon', label:'柠檬', color:'#adb7c9', family:'柑橘调', character:'明亮 · 酸锐 · 清新', story:'以酸锐柑橘描绘突然展开的惊讶。'},
+  {key:'gardenia', label:'栀子花', color:'#c77f6d', family:'白花调', character:'柔白 · 圆润 · 花瓣', story:'以白花层次保留柔软与含蓄的余韵。'},
 ].map(Object.freeze));
 export const EMOTIONS = Object.freeze(['happiness', 'neutral', 'sadness', 'surprise', 'anger', 'fear', 'disgust', 'contempt']);
 export const EMOTION_LABELS = Object.freeze({happiness: '快乐', neutral: '中性', sadness: '悲伤', surprise: '惊讶', anger: '愤怒', fear: '恐惧', disgust: '厌恶', contempt: '轻蔑'});
 export const PHASE_DURATIONS = Object.freeze({mixing: 5000, releasing: 4000, purging: 3000, waiting: 1000});
+// These are authored ON-time ratios, not measured fluid volumes or scent intensity.
 export const SCENT_PROFILES = Object.freeze({
-  happiness: Object.freeze([32, 25, 12, 12, 7, 4, 5, 3]),
-  neutral: Object.freeze([12, 13, 18, 15, 17, 10, 12, 3]),
-  sadness: Object.freeze([5, 11, 18, 10, 24, 20, 10, 2]),
-  surprise: Object.freeze([28, 14, 6, 22, 6, 4, 10, 10]),
-  anger: Object.freeze([6, 4, 3, 12, 24, 18, 11, 22]),
-  fear: Object.freeze([4, 6, 10, 23, 13, 15, 25, 4]),
-  disgust: Object.freeze([5, 3, 9, 32, 14, 19, 8, 10]),
-  contempt: Object.freeze([6, 5, 7, 11, 29, 22, 13, 7]),
+  happiness: Object.freeze([55,20,0,0,0,0,15,10]),
+  neutral: Object.freeze([10,0,20,0,25,45,0,0]),
+  sadness: Object.freeze([0,0,45,0,20,25,0,10]),
+  surprise: Object.freeze([20,0,0,10,0,0,70,0]),
+  anger: Object.freeze([25,10,0,10,55,0,0,0]),
+  fear: Object.freeze([0,0,0,20,30,50,0,0]),
+  disgust: Object.freeze([0,0,0,25,40,0,35,0]),
+  contempt: Object.freeze([0,0,0,0,60,35,0,5]),
 });
 
 function weights(values) {

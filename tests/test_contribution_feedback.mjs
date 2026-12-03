@@ -19,7 +19,7 @@ test('one visitor has equal-weight, unamplified deltas matching production music
 test('first contribution uses idle music but marks scent as initial recipe, not a measured increase',()=>{
  const change=contributionImpact(snap([]),snap([person('a',{happiness:1})]),'a');
  assert.equal(change.first,true);assert.equal(change.beforeRecipe,null);
- assert.equal(change.afterRecipe.percentages.bergamot,32);
+ assert.equal(change.afterRecipe.percentages.orange,55);
  assert.ok(change.music.every(row=>row.from===Math.round(musicParameters(null)[row.key]*1000)/10));
 });
 

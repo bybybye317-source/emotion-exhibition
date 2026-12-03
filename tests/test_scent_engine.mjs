@@ -69,18 +69,18 @@ test('new emotion is smoothed and pending while active recipe stays latched thro
   const halfway = advance(INTO_RELEASE + 2000);
   assert.deepEqual(halfway.activeRecipe, happy());
   assert.equal(halfway.activeRecipe.emotionWeights.happiness, 1);
-  assert.equal(halfway.activeRecipe.contributions.bergamot.sadness, 0);
+  assert.equal(halfway.activeRecipe.contributions.orange.sadness, 0);
   assert.equal(halfway.targetRecipe.emotionWeights.sadness, 1);
   assert.ok(halfway.smoothedRecipe.emotionWeights.happiness > 0);
   assert.ok(halfway.smoothedRecipe.emotionWeights.sadness > 0);
   assert.deepEqual(halfway.smoothedRecipe, recipeForScores(halfway.smoothedRecipe.emotionWeights));
   assert.deepEqual(halfway.outputs, happy().percentages);
-  assert.ok(halfway.smoothedRecipe.percentages.bergamot < happy().percentages.bergamot);
-  assert.ok(halfway.smoothedRecipe.percentages.bergamot > sad().percentages.bergamot);
+  assert.ok(halfway.smoothedRecipe.percentages.orange < happy().percentages.orange);
+  assert.ok(halfway.smoothedRecipe.percentages.orange > sad().percentages.orange);
   assert.deepEqual(advance(CYCLE - 1).activeRecipe, happy());
   const next = advance(CYCLE);
   assert.notDeepEqual(next.activeRecipe.percentages, happy().percentages);
-  assert.ok(next.activeRecipe.percentages.bergamot < 15);
+  assert.ok(next.activeRecipe.percentages.orange < 15);
   assert.equal(Object.values(next.activeRecipe.percentages).reduce((a, b) => a + b), 100);
 });
 
@@ -157,17 +157,17 @@ test('incoming data cannot conceal a scheduler stall and backwards clocks fail s
 test('snapshots and input recipes cannot mutate engine state and logs remain bounded', () => {
   const {engine, advance} = setup();
   const recipe = happy(); engine.setTarget(recipe); engine.start();
-  recipe.percentages.bergamot = 0;
+  recipe.percentages.orange = 0;
   recipe.emotionWeights.happiness = 0;
-  recipe.contributions.bergamot.happiness = 999;
-  const snapshot = engine.snapshot(); snapshot.activeRecipe.percentages.bergamot = 0;
-  snapshot.logs[0].message = 'changed'; snapshot.targetRecipe.percentages.bergamot = 0;
+  recipe.contributions.orange.happiness = 999;
+  const snapshot = engine.snapshot(); snapshot.activeRecipe.percentages.orange = 0;
+  snapshot.logs[0].message = 'changed'; snapshot.targetRecipe.percentages.orange = 0;
   snapshot.activeRecipe.emotionWeights.happiness = 0;
-  snapshot.targetRecipe.contributions.bergamot.happiness = 999;
+  snapshot.targetRecipe.contributions.orange.happiness = 999;
   snapshot.smoothedRecipe.emotionWeights.happiness = 0;
-  assert.equal(engine.snapshot().activeRecipe.percentages.bergamot, 32);
+  assert.equal(engine.snapshot().activeRecipe.percentages.orange, 55);
   assert.equal(engine.snapshot().activeRecipe.emotionWeights.happiness, 1);
-  assert.equal(engine.snapshot().targetRecipe.contributions.bergamot.happiness, 32);
+  assert.equal(engine.snapshot().targetRecipe.contributions.orange.happiness, 55);
   assert.notEqual(engine.snapshot().logs[0].message, 'changed');
   advance(CYCLE * 3);
   assert.equal(engine.snapshot().logs.length, 8);
@@ -231,11 +231,11 @@ test('same rounded proportions still report a pending change when their sources 
 
 test('manual recipes smooth without inventing a source and clear restores attribution', () => {
   const {engine, advance} = setup();
-  const manual = normalizeRecipe({percentages: {...zeros, bergamot: 100}});
+  const manual = normalizeRecipe({percentages: {...zeros, orange: 100}});
   engine.setTarget(happy()); engine.start(); advance(1000); engine.setTarget(manual);
   const blended = advance(7000);
-  assert.ok(blended.smoothedRecipe.percentages.bergamot > 32);
-  assert.ok(blended.smoothedRecipe.percentages.bergamot < 100);
+  assert.ok(blended.smoothedRecipe.percentages.orange > 55);
+  assert.ok(blended.smoothedRecipe.percentages.orange < 100);
   assert.equal(blended.smoothedRecipe.emotionWeights, null);
   assert.equal(blended.smoothedRecipe.contributions, null);
   assert.deepEqual(blended.activeRecipe, happy());

@@ -1,8 +1,9 @@
-import {ScentRibbon} from './scent-ribbon.mjs?v=20261028-gallery192';
-import {recipeForScores, CHANNELS, EMOTION_LABELS, explainIngredient} from './scent-math.mjs?v=20261028-fast';
-import {ScentSimulator} from './scent-engine.mjs?v=20261028-fast';
-import {deriveFluidState} from './scent-fluid.mjs?v=20261028-fast';
-import {ScentInstrument} from './scent-instrument.mjs?v=20261028-fast';
+import {ScentRibbon} from './scent-ribbon.mjs?v=20261204-r33';
+import {recipeForScores, CHANNELS, EMOTION_LABELS, explainIngredient} from './scent-math.mjs?v=20261204-r33';
+import {mountR33Hardware} from './r33-hardware-ui.mjs?v=20261204-r33';
+import {ScentSimulator} from './scent-engine.mjs?v=20261204-r33';
+import {deriveFluidState} from './scent-fluid.mjs?v=20261204-r33';
+import {ScentInstrument} from './scent-instrument.mjs?v=20261204-r33';
 
 const $ = id => document.getElementById(id);
 const phaseLabels = {stopped:'尚未开启',idle:'等待数据',mixing:'调配中',releasing:'模拟释放中',purging:'模拟清味中',waiting:'等待下一轮'};
@@ -16,6 +17,7 @@ const phaseDetails = {
   stopped:'选择情绪或加入观众，再开启模拟。',
 };
 const simulator = new ScentSimulator();
+const hardware = mountR33Hardware($('r33-hardware'));
 const timeOrigin = Date.now() - performance.now();
 let session = null;
 let connected = false;
@@ -200,10 +202,12 @@ function updateTarget() {
   if (preview !== 'group') {
     source = `目标输入 · 联动预览 · ${EMOTION_LABELS[preview]} · 不写入观众记录`;
     simulator.setTarget(recipeForScores({[preview]:1}));
+    hardware.setInput({scores:{[preview]:1},label:`情绪预览 · ${EMOTION_LABELS[preview]}`,available:true});
   } else {
     const inactive = count > 0 && Date.now() - lastParticipation >= 120_000;
     source = !connected ? '数据连接暂不可用 · 可选择情绪预览' : inactive ? '两分钟无人新增 · 等待下一位' : count ? `目标输入 · 群体情绪 · ${count} 位观众` : '等待观众 · 或从一种情绪开始';
     simulator.setTarget(connected && count && !inactive ? recipeForScores(session.group_scores) : null);
+    hardware.setInput({scores:connected && count && !inactive?session.group_scores:null,label:source,available:Boolean(connected && count && !inactive)});
   }
   render();
 }
@@ -211,7 +215,7 @@ function acceptState(event) {
   const detail = event.detail;
   if (!detail?.state?.session) return;
   const nextConnected = Boolean(detail.connected);
-  if (sawConnection && connected && !nextConnected) simulator.stop('disconnected');
+  if (sawConnection && connected && !nextConnected) {simulator.stop('disconnected');hardware.stop('网站数据连接中断');}
   connected = nextConnected;
   if (connected) sawConnection = true;
   session = detail.state.session;
@@ -223,7 +227,7 @@ function acceptState(event) {
     const latest = Math.max(...participants.map(person => Date.parse(person.time)).filter(Number.isFinite),0);
     lastParticipation = latest > 0 ? Math.min(Date.now(),latest) : Date.now();
   }
-  if (previousCount > 0 && count === 0) simulator.stop('cleared');
+  if (previousCount > 0 && count === 0) {simulator.stop('cleared');hardware.stop('本轮数据已清空');}
   previousCount = count;
   updateTarget();
 }

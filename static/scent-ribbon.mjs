@@ -1,5 +1,5 @@
-import {CHANNELS,PHASE_DURATIONS} from './scent-math.mjs?v=20261028-fast';
-import {deriveFluidState} from './scent-fluid.mjs?v=20261028-fast';
+import {CHANNELS,PHASE_DURATIONS} from './scent-math.mjs?v=20261204-r33';
+import {deriveFluidState} from './scent-fluid.mjs?v=20261204-r33';
 // Compact exhibition view of the SAME simulator snapshot. No independent batch clock.
 export class ScentRibbon{
  constructor(host,{onSelect}={}){
@@ -24,7 +24,7 @@ export class ScentRibbon{
    <rect x="1114" y="116" width="8" height="22" rx="2" fill="url(#sr-metal)"/>
    ${Array.from({length:6},(_,i)=>`<path class="sr-mist" data-i="${i}" fill="none" stroke="#b9c3d6" stroke-width="${2+i*.8}" stroke-linecap="round"/>`).join('')}
    <text x="965" y="210" text-anchor="middle">混合舱</text><text x="1162" y="210" text-anchor="middle">释放口</text>
-  </svg><p class="sr-explanation"><strong id="sr-selected">佛手柑</strong><span id="sr-reason">点击原料仓，查看它为何出现在配方里。</span></p>`;
+  </svg><p class="sr-explanation"><strong id="sr-selected">香橙</strong><span id="sr-reason">点击原料仓，查看它为何出现在配方里。</span></p>`;
   this.feeds=CHANNELS.map(c=>{const g=host.querySelector(`.sr-feed[data-key="${c.key}"]`);const stream=g.querySelector('.sr-stream');return {channel:c,g,stream,length:stream.getTotalLength(),liquid:g.querySelector('.sr-liquid'),ratio:g.querySelector('.sr-ratio'),button:g.querySelector('[role="button"]')};});
   this.handle=e=>{const el=e.target.closest('[data-ingredient]');if(el)onSelect?.(el.dataset.ingredient);};
   host.addEventListener('click',this.handle);host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.handle(e);}});

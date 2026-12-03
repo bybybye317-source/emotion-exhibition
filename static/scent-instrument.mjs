@@ -1,6 +1,6 @@
-import {ART, GEOMETRY} from './generated/scent-instrument-art.mjs?v=20261028-flow';
-import {deriveFluidState} from './scent-fluid.mjs?v=20261028-fast';
-import {PHASE_DURATIONS} from './scent-math.mjs?v=20261028-fast';
+import {ART, GEOMETRY} from './generated/scent-instrument-art.mjs?v=20261204-r33';
+import {deriveFluidState} from './scent-fluid.mjs?v=20261204-r33';
+import {PHASE_DURATIONS} from './scent-math.mjs?v=20261204-r33';
 
 const KEYS=Object.keys(GEOMETRY.channels);
 const ACTIVE_PHASES=new Set(['mixing','releasing','purging']);

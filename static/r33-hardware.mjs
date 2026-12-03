@@ -19,13 +19,12 @@ export function timePlan(recipe, channels, totalMs = 3000, mistMs = 0) {
   const remainder = totalMs-durations.reduce((a,b)=>a+b,0);
   const order = exact.map((value,index)=>({index,fraction:value-durations[index]})).sort((a,b)=>b.fraction-a.fraction || a.index-b.index);
   for(let i=0;i<remainder;i++) durations[order[i].index]++;
-  const skipped=[],capped=[];
+  const skipped=[];
   durations.forEach((ms,index)=>{
-    if(channels[index].key==='gardenia' && ms>300){durations[index]=300;capped.push(index);}
     if(ratios[index]>0 && durations[index]<LIMITS.minPulseMs){durations[index]=0;skipped.push(index);}
   });
   const actualTotalMs=durations.reduce((sum,ms)=>sum+ms,0);
-  return {...validateRun(durations,mistMs),ratios:[...ratios],code:recipe.code || '',totalMs,actualTotalMs,skipped,capped};
+  return {...validateRun(durations,mistMs),ratios:[...ratios],code:recipe.code || '',totalMs,actualTotalMs,skipped};
 }
 
 export function validFrame(frame) {

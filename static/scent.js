@@ -1,5 +1,5 @@
 import {EMOTION_LABELS} from './scent-math.mjs?v=20261204-r33';
-import {mountR33Hardware} from './r33-hardware-ui.mjs?v=20261204-r33-live-v2';
+import {mountR33Hardware} from './r33-hardware-ui.mjs?v=20261204-r33-proportional-v2';
 
 const $=id=>document.getElementById(id);
 const hardware=mountR33Hardware($('r33-hardware'));

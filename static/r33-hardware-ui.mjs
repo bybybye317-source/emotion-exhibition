@@ -1,5 +1,5 @@
 import {CHANNELS,recipeForScores} from './scent-math.mjs?v=20261204-r33';
-import {R33Serial,timePlan} from './r33-hardware.mjs?v=20261204-r33-live-v2';
+import {R33Serial,timePlan} from './r33-hardware.mjs?v=20261204-r33-proportional-v2';
 
 export function mountR33Hardware(root){
   if(!root)return {setInput(){},stop(){}};
@@ -8,14 +8,14 @@ export function mountR33Hardware(root){
     <div class="r33-actions"><button type="button" class="button primary" data-r33="connect">连接 ESP32</button><button type="button" class="button subtle" data-r33="disconnect" disabled>断开 USB</button><button type="button" class="button r33-stop" data-r33="stop" disabled>立即停泵和雾化</button></div>
     <p class="r33-status" data-r33="status" role="status" aria-live="polite">未连接主板。连接本身不会开泵。</p>
     <p data-r33="telemetry">水位、泵号和雾化状态将在连接后显示。</p>
-    <details open><summary>八个瓶子怎么放 · 按泵号，不按绕圈位置</summary><div class="r33-table-wrap"><table><thead><tr><th>泵 / 瓶</th><th>放入的香气</th><th>配方参考占比</th><th>本次运行</th></tr></thead><tbody data-r33="bottles"></tbody></table></div><p>1 号泵只吸 1 号瓶，依次到 8 号。各泵以“本次运行”的秒数为准；参考占比用于计算初始时间，栀子花限时或短脉冲跳过后，实际占比会变化。</p></details>
+    <details open><summary>八个瓶子怎么放 · 按泵号，不按绕圈位置</summary><div class="r33-table-wrap"><table><thead><tr><th>泵 / 瓶</th><th>放入的香气</th><th>配方参考占比</th><th>本次运行</th></tr></thead><tbody data-r33="bottles"></tbody></table></div><p>1 号泵只吸 1 号瓶，依次到 8 号。各泵以“本次运行”的秒数为准；参考占比用于计算初始时间，短脉冲跳过后，实际占比会变化。</p></details>
     <label class="r33-check"><input type="checkbox" data-r33="mapping">我已按上表放好八个瓶子，管路有接液空间。</label>
     <p data-r33="source">等待网站情绪数据；也可点上方情绪预览。</p>
     <div class="r33-fields"><label>参考总泵时（秒）<input data-r33="seconds" type="number" min="1" max="10" step="1" value="3"></label><label>雾化时间<select data-r33="mist-choice"><option value="0">本次不雾化</option><option value="5" selected>5 秒</option><option value="10">10 秒</option><option value="30">30 秒</option><option value="60">1 分钟</option><option value="180">3 分钟</option><option value="300">5 分钟</option><option value="600">10 分钟</option><option value="CONT">永久（直到手动停止）</option><option value="custom">自己填写秒数</option></select></label><label data-r33="custom-mist-field" hidden>自定雾化时间（秒）<input data-r33="mist-seconds" type="number" min="5" max="86400" step="1" value="30"><span class="r33-small">5–86400 秒（最长 24 小时）</span></label></div>
     <p data-r33="plan-note" class="r33-small" role="status">选择情绪后显示实际泵送总时长。</p>
     <label class="r33-check"><input type="checkbox" data-r33="wick">需要雾化时：杯内用液适用于这块棉芯雾化片，棉芯已吸透并贴好，顶盖已扣上。</label>
     <div class="r33-actions"><button type="button" class="button primary" data-r33="blend" disabled>按当前情绪调配一次</button><button type="button" class="button subtle" data-r33="mist" disabled>按所选时长雾化</button></div>
-    <p class="r33-small">默认参考总泵时为 3 秒，常见配方有 3–4 台泵参与，平均约 0.75–1 秒。栀子花最多 0.3 秒；不足 0.1 秒的分配会跳过，减少的时间不补给其他泵。各泵依次运行，不会自动重复调配。</p>
+    <p class="r33-small">默认参考总泵时为 3 秒，常见配方有 3–4 台泵参与，平均约 0.75–1 秒。所有气味统一按比例缩短，不单独限时；不足 0.1 秒的分配会跳过，减少的时间不补给其他泵。各泵依次运行，不会自动重复调配。</p>
     <p class="r33-small">“永久”会持续雾化到你点停止。控制页须保持在前台；缺水、断连或离开页面仍会停止。实物状态看这里的主板回报。</p>
     <details><summary>清水排管 / 检查泵（会真实出液）</summary><p>八台依次各转 10 秒，共 80 秒。只用于清水检查；预留八个瓶子的全部接液空间。</p><label class="r33-check"><input type="checkbox" data-r33="water">当前用清水，出液管已对准接液容器，已留足空间。</label><div class="r33-actions"><label>单泵号 <select data-r33="pump">${CHANNELS.map((_,i)=>`<option value="${i+1}">${i+1} 号</option>`).join('')}</select></label><button type="button" class="button subtle" data-r33="single" disabled>这台泵 10 秒</button><button type="button" class="button subtle" data-r33="all" disabled>八台各 10 秒</button></div></details>
     <pre class="r33-run" data-r33="run">尚未发送运行指令。</pre><p class="r33-error" data-r33="error" role="alert" hidden></p>`;
@@ -49,7 +49,6 @@ export function mountR33Hardware(root){
     $('custom-mist-field').hidden=$('mist-choice').value!=='custom';
     if(shown){
       const notes=[`实际累计泵时 ${(shown.actualTotalMs/1000).toFixed(2)} 秒；${mistDescription(shown.mistMs)}。`];
-      if(shown.capped?.length)notes.push(`已限时：${shown.capped.map(i=>`${i+1} 号${CHANNELS[i].label}`).join('、')}。`);
       if(shown.skipped?.length)notes.push(`不足 0.1 秒，已跳过：${shown.skipped.map(i=>`${i+1} 号${CHANNELS[i].label}`).join('、')}。`);
       $('plan-note').textContent=notes.join(' ');
     }else $('plan-note').textContent=mistError?.message||(input.available?planError?.message:'选择情绪后显示实际泵送总时长。');

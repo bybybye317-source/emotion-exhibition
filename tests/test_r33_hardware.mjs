@@ -4,11 +4,13 @@ import {timePlan,validateRun,validFrame,outputsOff,R33Serial} from '../static/r3
 import {CHANNELS,EMOTIONS,recipeForScores} from '../static/scent-math.mjs';
 const frame=(overrides={})=>({type:'status',protocol:'r33-v2',id:0,last_id:0,phase:'idle',pump:0,wet:true,stable:true,reason:null,mist_continuous:false,mist_duration_ms:0,outputs:{pumps:Array(8).fill(0),mist:0},elapsed_ms:0,...overrides});
 
-test('light default preserves the reference recipe and caps gardenia at 300 ms',()=>{
+test('light default scales all ingredients uniformly without a gardenia-specific cap',()=>{
   for(const emotion of EMOTIONS){const recipe=recipeForScores({[emotion]:1});const result=timePlan(recipe,CHANNELS,3000,5000);assert.deepEqual(result.durations,Object.values(recipe.percentages).map(n=>n*30));assert.equal(result.actualTotalMs,3000);assert.equal(result.mistMs,5000);}
   assert.deepEqual(timePlan(recipeForScores({happiness:1}),CHANNELS).durations,[1650,600,0,0,0,0,450,300]);
-  const capped=timePlan(recipeForScores({happiness:1}),CHANNELS,10000);
-  assert.deepEqual(capped.durations,[5500,2000,0,0,0,0,1500,300]);assert.deepEqual(capped.capped,[7]);assert.equal(capped.actualTotalMs,9300);
+  const longer=timePlan(recipeForScores({happiness:1}),CHANNELS,10000);
+  assert.deepEqual(longer.durations,[5500,2000,0,0,0,0,1500,1000]);assert.equal(longer.actualTotalMs,10000);
+  const equal={percentages:Object.fromEntries(CHANNELS.map((c,i)=>[c.key,i===0||i===7?50:0]))};
+  assert.deepEqual(timePlan(equal,CHANNELS).durations,[1500,0,0,0,0,0,0,1500]);
 });
 test('small mixed-emotion pulses are skipped without increasing any other ingredient',()=>{
   const mixed=timePlan(recipeForScores(Object.fromEntries(EMOTIONS.map(e=>[e,1]))),CHANNELS);

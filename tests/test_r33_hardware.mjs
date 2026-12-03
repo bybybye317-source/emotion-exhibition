@@ -2,25 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {timePlan,validateRun,validFrame,outputsOff,R33Serial} from '../static/r33-hardware.mjs';
 import {CHANNELS,EMOTIONS,recipeForScores} from '../static/scent-math.mjs';
-const frame=(overrides={})=>({type:'status',protocol:'r33-v1',id:0,last_id:0,phase:'idle',pump:0,wet:true,stable:true,reason:null,outputs:{pumps:Array(8).fill(0),mist:0},elapsed_ms:0,...overrides});
+const frame=(overrides={})=>({type:'status',protocol:'r33-v2',id:0,last_id:0,phase:'idle',pump:0,wet:true,stable:true,reason:null,mist_continuous:false,mist_duration_ms:0,outputs:{pumps:Array(8).fill(0),mist:0},elapsed_ms:0,...overrides});
 
-test('all authored emotional ratios produce bounded sequential ON times, not volume',()=>{
-  for(const emotion of EMOTIONS){const recipe=recipeForScores({[emotion]:1});const result=timePlan(recipe,CHANNELS,10000,10000);assert.deepEqual(result.durations,Object.values(recipe.percentages).map(n=>n*100));assert.equal(result.durations.reduce((a,b)=>a+b),10000);assert.equal(result.mistMs,10000);assert.equal(result.durations.length,8);}
-  assert.deepEqual(timePlan(recipeForScores({happiness:1}),CHANNELS).durations,[5500,2000,0,0,0,0,1500,1000]);
+test('light default preserves the reference recipe and caps gardenia at 300 ms',()=>{
+  for(const emotion of EMOTIONS){const recipe=recipeForScores({[emotion]:1});const result=timePlan(recipe,CHANNELS,3000,5000);assert.deepEqual(result.durations,Object.values(recipe.percentages).map(n=>n*30));assert.equal(result.actualTotalMs,3000);assert.equal(result.mistMs,5000);}
+  assert.deepEqual(timePlan(recipeForScores({happiness:1}),CHANNELS).durations,[1650,600,0,0,0,0,450,300]);
+  const capped=timePlan(recipeForScores({happiness:1}),CHANNELS,10000);
+  assert.deepEqual(capped.durations,[5500,2000,0,0,0,0,1500,300]);assert.deepEqual(capped.capped,[7]);assert.equal(capped.actualTotalMs,9300);
 });
-test('invalid fractions and too-small pulses are rejected without silently changing proportions',()=>{
-  assert.throws(()=>timePlan(null,CHANNELS));
-  assert.throws(()=>timePlan({percentages:Object.fromEntries(CHANNELS.map(c=>[c.key,1]))},CHANNELS));
-  const onePercent={percentages:Object.fromEntries(CHANNELS.map((c,i)=>[c.key,i===0?99:i===1?1:0]))};
-  assert.throws(()=>timePlan(onePercent,CHANNELS,1000),/0.1/);
-  for(const total of [0,10001,Infinity,NaN,1500.5])assert.throws(()=>timePlan(recipeForScores({happiness:1}),CHANNELS,total));
+test('small mixed-emotion pulses are skipped without increasing any other ingredient',()=>{
+  const mixed=timePlan(recipeForScores(Object.fromEntries(EMOTIONS.map(e=>[e,1]))),CHANNELS);
+  assert.deepEqual(mixed.durations,[420,120,240,240,870,570,450,0]);assert.equal(mixed.actualTotalMs,2910);assert.deepEqual(mixed.skipped,[7]);
+  const recipe=(a,b)=>({percentages:Object.fromEntries(CHANNELS.map((c,i)=>[c.key,i===0?a:i===1?b:0]))});
+  assert.deepEqual(timePlan(recipe(90.1,9.9),CHANNELS,1000).durations,[901,0,0,0,0,0,0,0]);
+  assert.deepEqual(timePlan(recipe(90,10),CHANNELS,1000).durations,[900,100,0,0,0,0,0,0]);
+  assert.throws(()=>timePlan(null,CHANNELS));assert.throws(()=>timePlan({percentages:Object.fromEntries(CHANNELS.map(c=>[c.key,1]))},CHANNELS));
+  for(const total of [0,10001,Infinity,NaN,1500.5])assert.throws(()=>timePlan(recipe(90,10),CHANNELS,total));
 });
-test('firmware limits include every pump, mist and empty-run rejection',()=>{
-  assert.deepEqual(validateRun(Array(8).fill(10000),10000).durations,Array(8).fill(10000));
+test('mist can be off, 5 seconds through 24 hours, or explicitly continuous',()=>{
+  for(const mist of [0,5000,30000,86400000,null])assert.equal(validateRun(Array(8).fill(100),mist).mistMs,mist);
+  assert.equal(validateRun(Array(8).fill(0),null).mistMs,null);
   for(const bad of [-1,99,10001,NaN,Infinity,100.5])assert.throws(()=>validateRun([bad,...Array(7).fill(0)]));
   assert.throws(()=>validateRun(Array(8).fill(0)));assert.throws(()=>validateRun(Array(7).fill(100)));
-  for(const mist of [-1,10001,NaN,Infinity,1.5])assert.throws(()=>validateRun(Array(8).fill(100),mist));
-  assert.equal(validateRun(Array(8).fill(0),10000).mistMs,10000);
+  for(const mist of [-1,1,4999,86400001,NaN,Infinity,5000.5,'CONT'])assert.throws(()=>validateRun(Array(8).fill(100),mist));
 });
 test('only protocol frames with all eight output values are accepted',()=>{
   assert.ok(validFrame(frame()));assert.ok(outputsOff(frame()));
@@ -89,4 +93,17 @@ test('STOP cancels a RUN that is still queued before any bytes are sent',async()
   const pending=device.run([100,...Array(7).fill(0)]);const stopped=device.stop();
   await assert.rejects(pending,/取消/);await stopped;
   assert.ok(!mock.commands.some(command=>command.startsWith('RUN')));await device.disconnect();
+});
+
+test('continuous mist has an explicit CONT token and remains stoppable',async()=>{
+  const mock=fakeDevice();const device=new R33Serial({serial:mock.serial});await device.connect();
+  await device.run(Array(8).fill(0),null,'持续雾化');
+  assert.match(mock.commands.find(x=>x.startsWith('RUN')),/ 0 0 0 0 0 0 0 0 CONT$/);
+  assert.equal(device.state.run.mistMs,null);await device.stop();assert.equal(device.state.busy,false);await device.disconnect();
+});
+test('v2 rejects old firmware and inconsistent continuous status',()=>{
+  assert.equal(validFrame(frame({protocol:'r33-v1'})),false);
+  assert.equal(validFrame(frame({mist_continuous:true,mist_duration_ms:null})),true);
+  assert.equal(validFrame(frame({mist_continuous:true,mist_duration_ms:5000})),false);
+  assert.equal(validFrame(frame({mist_continuous:false,mist_duration_ms:null})),false);
 });

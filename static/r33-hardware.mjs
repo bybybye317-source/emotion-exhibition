@@ -1,16 +1,16 @@
 // Physical R3.3 controller. Percentages here mean pump ON time, never measured volume.
-export const PROTOCOL = 'r33-v1';
-export const LIMITS = Object.freeze({minPulseMs:100,maxPumpMs:10000,maxTotalMs:80000,maxMistMs:10000});
+export const PROTOCOL = 'r33-v2';
+export const LIMITS = Object.freeze({minPulseMs:100,maxPumpMs:10000,maxTotalMs:80000,minMistMs:5000,maxMistMs:86400000});
 
 export function validateRun(durations, mistMs = 0) {
   if (!Array.isArray(durations) || durations.length !== 8 || durations.some(ms => !Number.isInteger(ms) || (ms !== 0 && (ms < LIMITS.minPulseMs || ms > LIMITS.maxPumpMs)))) throw new Error('每台泵只能关闭或运行 0.1–10 秒。');
   if (durations.reduce((a,b)=>a+b,0) > LIMITS.maxTotalMs) throw new Error('八台泵合计不能超过 80 秒。');
-  if (!Number.isInteger(mistMs) || mistMs < 0 || mistMs > LIMITS.maxMistMs) throw new Error('雾化时长须为 0–10 秒。');
-  if (!durations.some(Boolean) && !mistMs) throw new Error('本次没有要运行的泵或雾化片。');
+  if (mistMs !== null && (!Number.isInteger(mistMs) || (mistMs !== 0 && (mistMs < LIMITS.minMistMs || mistMs > LIMITS.maxMistMs)))) throw new Error('雾化可关闭、定时 5 秒至 24 小时，或持续到手动停止。');
+  if (!durations.some(Boolean) && mistMs === 0) throw new Error('本次没有要运行的泵或雾化片。');
   return {durations:[...durations],mistMs};
 }
 
-export function timePlan(recipe, channels, totalMs = 10000, mistMs = 0) {
+export function timePlan(recipe, channels, totalMs = 3000, mistMs = 0) {
   if (!Number.isInteger(totalMs) || totalMs < 1000 || totalMs > 10000) throw new Error('调配总泵送时间须为 1–10 秒。');
   const ratios = channels.map(({key})=>recipe?.percentages?.[key]);
   if (ratios.length !== 8 || ratios.some(value=>!Number.isFinite(value) || value < 0) || Math.abs(ratios.reduce((a,b)=>a+b,0)-100)>0.000001) throw new Error('需要八种香气比例合计为 100% 的有效配方。');
@@ -19,14 +19,20 @@ export function timePlan(recipe, channels, totalMs = 10000, mistMs = 0) {
   const remainder = totalMs-durations.reduce((a,b)=>a+b,0);
   const order = exact.map((value,index)=>({index,fraction:value-durations[index]})).sort((a,b)=>b.fraction-a.fraction || a.index-b.index);
   for(let i=0;i<remainder;i++) durations[order[i].index]++;
-  if(durations.some((ms,index)=>ratios[index]>0 && ms<100)) throw new Error('有泵的分配时长小于 0.1 秒。请将总泵送时间调到 10 秒，避免自动改动配比。');
-  return {...validateRun(durations,mistMs),ratios:[...ratios],code:recipe.code || '',totalMs};
+  const skipped=[],capped=[];
+  durations.forEach((ms,index)=>{
+    if(channels[index].key==='gardenia' && ms>300){durations[index]=300;capped.push(index);}
+    if(ratios[index]>0 && durations[index]<LIMITS.minPulseMs){durations[index]=0;skipped.push(index);}
+  });
+  const actualTotalMs=durations.reduce((sum,ms)=>sum+ms,0);
+  return {...validateRun(durations,mistMs),ratios:[...ratios],code:recipe.code || '',totalMs,actualTotalMs,skipped,capped};
 }
 
 export function validFrame(frame) {
   return frame && frame.protocol===PROTOCOL && typeof frame.type==='string' && ['idle','pump','settling','mist'].includes(frame.phase)
     && Number.isInteger(frame.id) && frame.id>=0 && Number.isInteger(frame.last_id) && frame.last_id>=0
     && typeof frame.wet==='boolean' && typeof frame.stable==='boolean' && Number.isInteger(frame.pump) && frame.pump>=0 && frame.pump<=8
+    && typeof frame.mist_continuous==='boolean' && (frame.mist_continuous ? frame.mist_duration_ms===null : Number.isInteger(frame.mist_duration_ms) && (frame.mist_duration_ms===0 || (frame.mist_duration_ms>=LIMITS.minMistMs && frame.mist_duration_ms<=LIMITS.maxMistMs)))
     && Number.isFinite(frame.elapsed_ms) && frame.elapsed_ms>=0 && Array.isArray(frame.outputs?.pumps) && frame.outputs.pumps.length===8
     && frame.outputs.pumps.every(value=>value===0 || value===1) && (frame.outputs.mist===0 || frame.outputs.mist===1);
 }
@@ -115,7 +121,7 @@ export class R33Serial {
     if(!Number.isSafeInteger(id)||id>2147483647)throw new Error('指令编号已用尽，请重启主板后重新连接。');
     this.sequence=id;this.activeId=id;this.state.pending=true;this.state.run={id,label,...plan};this.state.message='等待主板确认本次指令';this.emit();
     const ack=this.waitFor(frame=>frame.id===id && (frame.type==='start'||frame.type==='error'));
-    try{await this.send(`RUN ${id} ${plan.durations.join(' ')} ${mistMs}`);const frame=await ack;if(frame.type==='error')throw new Error(`主板拒绝运行：${frame.reason}`);this.state.message='主板已接受；按下方实际回报运行';this.emit();return id;}
+    try{await this.send(`RUN ${id} ${plan.durations.join(' ')} ${mistMs === null ? 'CONT' : mistMs}`);const frame=await ack;if(frame.type==='error')throw new Error(`主板拒绝运行：${frame.reason}`);this.state.message='主板已接受；按下方实际回报运行';this.emit();return id;}
     catch(error){try{await this.stop();}catch{await this.disconnect('运行确认失败且未收到停机确认，已断开并停止心跳。');}throw error;}
   }
   async stop(){

@@ -107,8 +107,8 @@ export function createContributionFeedback({root=document,events=window}={}) {
   portrait.append(steps,status);
   const music=el('article','contribution-feedback-card');const musicTitle=el('h3',null,'加入前 → 加入后的音乐目标');music.append(el('span','contribution-feedback-index','02 / SOUND'),musicTitle);
   const musicRows=el('div','contribution-feedback-values');const musicNote=el('p','contribution-feedback-note');music.append(musicRows,musicNote);
-  const scent=el('article','contribution-feedback-card');scent.append(el('span','contribution-feedback-index','03 / SCENT'),el('h3',null,'下一轮配方的变化'));
-  const scentRows=el('div','contribution-feedback-values');const scentNote=el('p','contribution-feedback-note','目标会平滑过渡；正在调配的批次保持不变。开启模拟后进入后续批次。');scent.append(scentRows,scentNote);
+  const scent=el('article','contribution-feedback-card');scent.append(el('span','contribution-feedback-index','03 / SCENT'),el('h3',null,'下一轮参考配方的变化'));
+  const scentRows=el('div','contribution-feedback-values');const scentNote=el('p','contribution-feedback-note','新情绪更新参考配方；运行中的配方保持不变，下次点击调配时采用新配方。');scent.append(scentRows,scentNote);
   body.append(portrait,music,scent);
   const foot=el('p','contribution-feedback-foot');panel.append(heading,body,foot);anchor.insertAdjacentElement('afterend',panel);
   const tracker=createFeedbackTracker();
@@ -144,7 +144,7 @@ export function createContributionFeedback({root=document,events=window}={}) {
     if(changed){stepNodes.forEach(n=>n.className='');status.textContent='照片正在对齐；点击「查看六片融入」可前往这六个位置。';replay.disabled=false;replay.textContent='查看六片融入 ↓';panel.dataset.phase='waiting';}
     rows(musicRows,data.music);if(data.musicUnchanged)musicRows.append(el('p','contribution-feedback-unchanged','主要音乐目标几乎不变（小于 0.1 点）；六片照片仍会留下。'));
     rows(scentRows,data.scent,true);if(data.scentUnchanged)scentRows.append(el('p','contribution-feedback-unchanged','取整后的八种原料比例保持不变。'));
-    scentNote.textContent=preview!=='group'?'当前为情绪预览；此处保留本次加入带来的群体目标对比。':'目标会平滑过渡；当前批次保持不变。开启模拟后用于后续批次。';
+    scentNote.textContent=preview!=='group'?'当前为情绪预览；此处保留本次加入带来的群体目标对比。':'新情绪更新参考配方；运行中的配方保持不变，下次点击调配时采用新配方。';
     updateReplay();updateNotes();
   };
   const clear=()=>{impact=null;isOwn=false;panel.hidden=true;};

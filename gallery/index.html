@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#efeeec">
+  <meta name="description" content="在一间白色展室中自由漫游。轻触悬挂的纸片群像、靛蓝丝线与调香装置，聆听同一组表情的回声。">
+  <meta property="og:title" content="声色香 · 白色展室">
+  <meta property="og:description" content="一张由 192 片纸组成的脸，一圈振动的丝线，一缕香气。">
+  <meta property="og:image" content="https://bybybye317-source.github.io/emotion-exhibition/gallery/assets/entry.jpg">
+  <meta property="og:image:width" content="1672">
+  <meta property="og:image:height" content="941">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bybybye317-source.github.io/emotion-exhibition/gallery/">
+  <link rel="icon" href="data:,">
+  <title>声色香 · 白色展室</title>
+  <link rel="modulepreload" href="../static/vendor/three/three.core.js">
+  <link rel="modulepreload" href="../static/vendor/three/three.module.js">
+  <link rel="modulepreload" href="./common.mjs">
+  <link rel="modulepreload" href="./visit.mjs">
+  <link rel="modulepreload" href="./walk.mjs">
+  <link rel="modulepreload" href="./sound.mjs">
+  <link rel="modulepreload" href="../static/music-engine.mjs?v=white-room-1">
+  <style>
+  html,body,canvas{position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+  html{background:#ecebe9}
+  picture,picture img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  canvas{display:block;outline:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;z-index:2;opacity:0}
+  body[data-ready="3d"] canvas{opacity:1}
+  body:is([data-ready="3d"],[data-ready="panorama"]) picture{visibility:hidden}
+  canvas:active{cursor:grabbing}
+  .space{position:absolute;inset:0;overflow:hidden;pointer-events:none;perspective-origin:50% 50%}
+  .space div{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+  .space img{position:absolute;width:1025px;height:1025px;top:-512.5px;left:-512.5px;backface-visibility:hidden}
+  </style>
+</head>
+<body>
+  <picture aria-hidden="true">
+    <source media="(max-aspect-ratio: 7/10)" srcset="./assets/tall.webp">
+    <source media="(max-aspect-ratio: 4/3)" srcset="./assets/square.webp">
+    <img src="./assets/entry.jpg" alt="" fetchpriority="high" draggable="false">
+  </picture>
+  <canvas id="hall" tabindex="0" role="application" aria-label="三维白色展室。拖动环顾，点地面行走，点作品互动。双击回到入口。方向键或 WASD 移动。1 回到入口，2 群像，3 声景，4 香气，M 或双指轻触静音。"></canvas>
+  <script type="module" src="./visit.mjs"></script>
+</body>
+</html>

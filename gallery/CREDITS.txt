@@ -1,0 +1,17 @@
+声色香 · 白色展室
+
+The 192-part paper sculpture uses the exhibition's original fragment layout.
+The adapted mesh is based on the sculpture head by Niels J. (2020).
+MIT license and copyright: ../static/models/sculpture-head-LICENSE.txt
+
+R3.3 scent prototype and the generative music and scent mappings come from
+this exhibition. The sculpture has no camera images or portrait textures.
+The audio bank contains instrumental samples from Versilian Studios
+Chamber Orchestra 2 Community Edition, under CC0 1.0.
+../static/audio/orchestra/LICENSE-VSCO-2-CE.txt
+
+Three.js and meshoptimizer
+../static/vendor/three/LICENSE
+../static/vendor/three/MESHOPT-LICENSE
+
+The still and cube views are rendered from the installation itself.

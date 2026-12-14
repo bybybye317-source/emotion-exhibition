@@ -171,9 +171,21 @@ function makeGraph(context, parameters, volume, offline = false, samples = null)
   const analysis = offline ? null : createMusicAnalysis(context, safety,
     Object.fromEntries(MUSIC_LAYERS.map(layer => [layer, layers[layer].gain])), own);
   let previous = parameters;
+  let roomPan = null;
   return {
     master, voices, analysis,
     setSamples(bank) { samples = bank; },
+    // Optional spatial output for the walkable installation. The shared
+    // exhibition and offline render keep their original direct signal path.
+    panOutput(position, now) {
+      if (!roomPan) {
+        roomPan = own(context.createStereoPanner());
+        safety.disconnect(context.destination);
+        safety.connect(roomPan);
+        roomPan.connect(context.destination);
+      }
+      smooth(roomPan.pan, position, now, .16);
+    },
     update(next, now, immediate = false) {
       if (Math.abs(next.space - previous.space) > .0005) {
         smooth(wet.gain, .28 + .94 * next.space, now, immediate ? .015 : EMOTION_RESPONSE.space);
@@ -526,6 +538,15 @@ export class EmotionMusicEngine {
     this._target = target;
     if (this._graph) this._graph.update(target, this._context.currentTime);
     this._emit();
+  }
+  setListenerPan(position) {
+    if (this._playing && this._graph && Number.isFinite(position)) {
+      this._graph.panOutput(Math.max(-1, Math.min(1, position)), this._context.currentTime);
+    }
+  }
+  playAccent(event, offset = 0) {
+    if (!this._playing || !this._graph || this._disposed) return false;
+    return this._graph.note(event, this._context.currentTime + .025 + limit(offset), this._target);
   }
   setVolume(value) {
     const volume = limit(value);

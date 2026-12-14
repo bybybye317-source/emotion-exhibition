@@ -23,6 +23,10 @@
   <script type="module" src="./static/exhibition.mjs?v=20261028-gallery192"></script>
 <link rel="stylesheet" href="static/room-controls.css?v=20261104-mobile-model">
 <link rel="stylesheet" href="static/contribution-feedback.css?v=20261029-contribution">
+<style>
+  .identity .walk-in {display:inline-block;margin-top:3px;color:#d4c2a5;font-size:12px;line-height:1.85;letter-spacing:.08em;text-decoration:none;white-space:nowrap}
+  .identity .walk-in:hover,.identity .walk-in:focus-visible {color:#fff;text-decoration:underline;text-underline-offset:4px}
+</style>
 </head>
 <body>
   <svg class="svg-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -43,7 +47,7 @@
   <main class="app-shell">
     <section id="room-startup" class="room-controls" role="status"><p class="room-eyebrow">SHARED LECTERN</p><p>正在准备共享讲台入口…</p><p class="room-start-note">连接成功后，二维码会自动显示在这里。</p></section>
     <header class="page-header">
-      <div class="identity"><h1 id="page-title">共感展厅</h1><p class="project-title">机器如何理解人类的情绪</p></div>
+      <div class="identity"><h1 id="page-title">共感展厅</h1><p class="project-title">机器如何理解人类的情绪<br><a class="walk-in" href="./gallery/">白色展室 <span aria-hidden="true">↗</span></a></p></div>
       <nav class="view-tabs" role="tablist" aria-label="展厅与感官视图">
         <button id="nav-gallery" class="view-tab" type="button" role="tab" aria-selected="true" aria-controls="gallery-panel">综合展厅</button>
         <button id="nav-portrait" class="view-tab" type="button" role="tab" aria-selected="true" aria-controls="portrait-panel">视觉</button>
